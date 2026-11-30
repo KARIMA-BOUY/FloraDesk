@@ -1,20 +1,116 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraDesk</title>
     <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body>
-    <header class="bg-green-900 text-white p-4">
-        <div class="flex items-center gap-3">
-            <div class="bg-green-700 p-2 rounded">
-                <i class="fa-solid fa-seedling"></i>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50"></div>
+    <header class="bg-white border-b p-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-green-100 text-green-800 p-3 rounded-lg">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">FloraDesk</h1>
+                </div>
             </div>
-            <h1 class="text-2xl font-bold">FloraDesk</h1>
+            <div class="flex flex-wrap gap-2">
+                <button id="open-add-modal-btn" type="button"
+                    class="bg-green-800 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-plus"></i>
+                    Ajouter une plante
+                </button>
+            </div>
         </div>
     </header>
+    <main class="max-w-7xl mx-auto w-full p-4 space-y-6">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <article class="bg-white p-5 rounded-xl border">
+                    <span>Références</span>
+                    <p id="kpi-references" class="text-2xl font-bold">0</p>
+                    <p id="kpi-critical-count" class="text-sm text-red-700">
+                        0 en stock critique
+                    </p>
+                </article>
+                <article class="bg-white p-5 rounded-xl border">
+                    <span>Quantité totale</span>
+                    <p id="kpi-total-qty" class="text-2xl font-bold">0</p>
+                    <p class="text-sm text-gray-500">Unités en stock</p>
+                </article>
+                <article class="bg-white p-5 rounded-xl border">
+                    <span>Valeur totale</span>
+                    <p id="kpi-total-value" class="text-2xl font-bold text-green-700">
+                        0 DH
+                    </p>
+                    <p class="text-sm text-gray-500">Inventaire estimé</p>
+                </article>
+            </div>
+            <aside class="lg:col-span-5 bg-white p-5 rounded-xl border">
+                <h2 class="mb-3">
+                    <i class="fa-solid fa-cloud-sun text-green-700"></i>
+                    Météo locale
+                </h2>
+                <form id="weather-form" class="flex gap-2">
+                    <input id="city-input" type="text" list="moroccan-cities" placeholder="Safi, Rabat..." class="border p-2 rounded-lg w-full">
+                    <datalist id="moroccan-cities">
+                        <option value="Safi">
+                        <option value="Rabat">
+                        <option value="Casablanca">
+                        <option value="Agadir">
+                        <option value="Marrakech">
+                        <option value="Youssoufia">
+                        <option value="Meknès">
+                        <option value="Nador">
+                    </datalist>
+                    <button type="submit"
+                        class="bg-green-800 text-white px-3 rounded-lg">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+                <div id="weather-content" class="p-4 text-center">
+                    <p class="text-sm text-gray-500">
+                        Chargement de la météo...
+                    </p>
+                </div>
+            </aside>
+        </section>
+        <section class="bg-white p-4 rounded-xl border">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input id="search-input" type="search"  placeholder="Rechercher une plante..." class="border p-2 rounded-lg">
+                <select id="category-filter" class="border p-2 rounded-lg">
+                    <option value="all">Toutes les catégories</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                </select>
+                <select id="sort-select" class="border p-2 rounded-lg">
+                    <option value="default">Tri par défaut</option>
+                    <option value="name-asc">Nom (A → Z)</option>
+                    <option value="name-desc">Nom (Z → A)</option>
+                    <option value="price-asc">Prix croissant</option>
+                    <option value="price-desc">Prix décroissant</option>
+                    <option value="qty-asc">Stock croissant</option>
+                    <option value="qty-desc">Stock décroissant</option>
+                </select>
+            </div>
+        </section>
+        <section>
+            <div id="plants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            </div>
+            <div id="empty-state" class="hidden bg-white p-10 text-center rounded-xl border">
+                <i class="fa-solid fa-seedling text-2xl text-gray-400"></i>
+                <h3 class="font-bold mt-2">Aucune plante trouvée</h3>
+                <p class="text-sm text-gray-500"> Modifiez votre recherche ou ajoutez une plante.</p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
