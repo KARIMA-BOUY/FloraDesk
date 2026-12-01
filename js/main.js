@@ -3,6 +3,8 @@ import { Plants } from "./ui.js";
 import { initModal, openPlantModal } from "./modal.js";
 const container = document.getElementById("container");
 
+
+
 let plants = [];
 fetch("./data/plants.json")
     .then(function(response) {
