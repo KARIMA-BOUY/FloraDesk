@@ -55,3 +55,14 @@ container.addEventListener("click", function(e) {
         Plants(plants, container);
     }
 });
+
+//     if (e.target.classList.contains("delete-btn")) {
+//         let id = e.target.dataset.id;
+//         plants = plants.filter(function(plant) {
+//             return String(plant.id) !== String(id);
+//         });
+//         Plants(plants, container);
+//     }
+// });
+
+
