@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,6 +9,7 @@
 </head>
 <body class="bg-gray-50 min-h-screen flex flex-col">
     <div id="toast-container" class="fixed bottom-5 right-5 z-50"></div>
+
     <header class="bg-white border-b p-4">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -22,43 +22,47 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button id="open-add-modal-btn" type="button"
-                    class="bg-green-800 text-white p-2 rounded-lg">
+                    class="bg-green-800 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-900">
                     <i class="fa-solid fa-plus"></i>
                     Ajouter une plante
                 </button>
             </div>
         </div>
     </header>
-    <main class="max-w-7xl mx-auto w-full p-4 space-y-6">
+
+    <main class="max-w-7xl mx-auto w-full p-4 space-y-6 flex-1">
+        <!-- KPIs & Météo -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <article class="bg-white p-5 rounded-xl border">
-                    <span>Références</span>
-                    <p id="kpi-references" class="text-2xl font-bold">0</p>
-                    <p id="kpi-critical-count" class="text-sm text-red-700">
+                    <span class="text-sm text-gray-500">Références</span>
+                    <p id="kpi-references" class="text-2xl font-bold mt-1">0</p>
+                    <p id="kpi-critical-count" class="text-sm text-red-700 mt-1">
                         0 en stock critique
                     </p>
                 </article>
                 <article class="bg-white p-5 rounded-xl border">
-                    <span>Quantité totale</span>
-                    <p id="kpi-total-qty" class="text-2xl font-bold">0</p>
-                    <p class="text-sm text-gray-500">Unités en stock</p>
+                    <span class="text-sm text-gray-500">Quantité totale</span>
+                    <p id="kpi-total-qty" class="text-2xl font-bold mt-1">0</p>
+                    <p class="text-sm text-gray-500 mt-1">Unités en stock</p>
                 </article>
                 <article class="bg-white p-5 rounded-xl border">
-                    <span>Valeur totale</span>
-                    <p id="kpi-total-value" class="text-2xl font-bold text-green-700">
+                    <span class="text-sm text-gray-500">Valeur totale</span>
+                    <p id="kpi-total-value" class="text-2xl font-bold text-green-700 mt-1">
                         0 DH
                     </p>
-                    <p class="text-sm text-gray-500">Inventaire estimé</p>
+                    <p class="text-sm text-gray-500 mt-1">Inventaire estimé</p>
                 </article>
             </div>
+
             <aside class="lg:col-span-5 bg-white p-5 rounded-xl border">
-                <h2 class="mb-3">
+                <h2 class="mb-3 font-semibold">
                     <i class="fa-solid fa-cloud-sun text-green-700"></i>
                     Météo locale
                 </h2>
                 <form id="weather-form" class="flex gap-2">
-                    <input id="city-input" type="text" list="moroccan-cities" placeholder="Safi, Rabat..." class="border p-2 rounded-lg w-full">
+                    <input id="city-input" type="text" list="moroccan-cities" placeholder="Safi, Rabat..."
+                        class="border p-2 rounded-lg w-full">
                     <datalist id="moroccan-cities">
                         <option value="Safi">
                         <option value="Rabat">
@@ -69,8 +73,8 @@
                         <option value="Meknès">
                         <option value="Nador">
                     </datalist>
-                    <button type="submit"
-                        class="bg-green-800 text-white px-3 rounded-lg">
+                    <button type="submit" aria-label="Rechercher la météo"
+                        class="bg-green-800 text-white px-3 rounded-lg hover:bg-green-900">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </form>
@@ -81,17 +85,20 @@
                 </div>
             </aside>
         </section>
+
+        <!-- Recherche, Filtre & Tri -->
         <section class="bg-white p-4 rounded-xl border">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input id="search-input" type="search"  placeholder="Rechercher une plante..." class="border p-2 rounded-lg">
-                <select id="category-filter" class="border p-2 rounded-lg">
+                <input id="search-input" type="search" placeholder="Rechercher une plante..."
+                    class="border p-2 rounded-lg">
+                <select id="category-filter" class="border p-2 rounded-lg bg-white">
                     <option value="all">Toutes les catégories</option>
                     <option value="Plante d'intérieur">Plante d'intérieur</option>
                     <option value="Aromatique">Aromatique</option>
                     <option value="Arbre fruitier">Arbre fruitier</option>
                     <option value="Succulente">Succulente</option>
                 </select>
-                <select id="sort-select" class="border p-2 rounded-lg">
+                <select id="sort-select" class="border p-2 rounded-lg bg-white">
                     <option value="default">Tri par défaut</option>
                     <option value="name-asc">Nom (A → Z)</option>
                     <option value="name-desc">Nom (Z → A)</option>
@@ -102,15 +109,106 @@
                 </select>
             </div>
         </section>
+
+        <!-- Liste des plantes & Empty State -->
         <section>
-            <div id="plants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            </div>
+            <div id="container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
             <div id="empty-state" class="hidden bg-white p-10 text-center rounded-xl border">
                 <i class="fa-solid fa-seedling text-2xl text-gray-400"></i>
                 <h3 class="font-bold mt-2">Aucune plante trouvée</h3>
-                <p class="text-sm text-gray-500"> Modifiez votre recherche ou ajoutez une plante.</p>
+                <p class="text-sm text-gray-500">Modifiez votre recherche ou ajoutez une plante.</p>
             </div>
         </section>
+
+        <!-- Modal : Ajouter / Modifier une plante -->
+        <div id="plant-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+            <div class="bg-white w-full max-w-md rounded-xl border p-5 space-y-4">
+                <div class="flex justify-between items-center border-b pb-3">
+                    <h2 id="modal-title" class="text-lg font-bold">Ajouter une plante</h2>
+                    <button id="close-modal-btn" type="button" aria-label="Fermer"
+                        class="text-gray-500 hover:text-gray-800 p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="plant-form" novalidate class="space-y-3">
+                    <input type="hidden" id="plant-id">
+
+                    <div>
+                        <label for="f-name" class="block text-sm font-medium mb-1">Nom *</label>
+                        <input id="f-name" type="text" placeholder="Ex. Menthe Verte"
+                            class="border p-2 rounded-lg w-full">
+                        <p id="err-name" class="hidden text-xs text-red-700 mt-1">
+                            Nom invalide (2 caractères minimum).
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="f-category" class="block text-sm font-medium mb-1">Catégorie *</label>
+                            <select id="f-category" class="border p-2 rounded-lg w-full bg-white">
+                                <option value="Plante d'intérieur">Plante d'intérieur</option>
+                                <option value="Aromatique">Aromatique</option>
+                                <option value="Arbre fruitier">Arbre fruitier</option>
+                                <option value="Succulente">Succulente</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="f-exposure" class="block text-sm font-medium mb-1">Exposition *</label>
+                            <select id="f-exposure" class="border p-2 rounded-lg w-full bg-white">
+                                <option value="Plein soleil">Plein soleil</option>
+                                <option value="Mi-ombre">Mi-ombre</option>
+                                <option value="Lumière vive">Lumière vive</option>
+                                <option value="Ombre">Ombre</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="f-qty" class="block text-sm font-medium mb-1">Quantité *</label>
+                            <input id="f-qty" type="number" min="0" placeholder="10"
+                                class="border p-2 rounded-lg w-full">
+                            <p id="err-qty" class="hidden text-xs text-red-700 mt-1">
+                                Entier positif ou 0 requis.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="f-price" class="block text-sm font-medium mb-1">Prix unitaire (DH) *</label>
+                            <input id="f-price" type="number" min="0.5" step="0.01" placeholder="25"
+                                class="border p-2 rounded-lg w-full">
+                            <p id="err-price" class="hidden text-xs text-red-700 mt-1">
+                                Prix supérieur à 0 requis.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="f-image" class="block text-sm font-medium mb-1">URL image (optionnel)</label>
+                        <input id="f-image" type="url" placeholder="https://..."
+                            class="border p-2 rounded-lg w-full">
+                        <p id="err-image" class="hidden text-xs text-red-700 mt-1">
+                            URL invalide (http:// ou https://).
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end gap-2 border-t pt-3">
+                        <button id="cancel-modal-btn" type="button"
+                            class="border px-4 py-2 rounded-lg hover:bg-gray-50">
+                            Annuler
+                        </button>
+                        <button type="submit"
+                            class="bg-green-800 text-white px-4 py-2 rounded-lg hover:bg-green-900">
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </main>
+    <script type="module" src="./js/main.js"></script>
 </body>
 </html>
