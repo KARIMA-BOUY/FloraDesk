@@ -57,148 +57,86 @@ function filterPlants() {
 
     return result;
 }
-
-// Afficher les plantes et actualiser les statistiques
 function displayPlants() {
-
     let result = filterPlants();
-
     Plants(result, container);
-
     updateKPIs(plants);
 }
-
-// Sauvegarder les plantes
 function savePlants() {
     localStorage.setItem("plants", JSON.stringify(plants));
 }
-
-// Charger les plantes
 async function loadPlants() {
-
     try {
-
         let savedPlants = localStorage.getItem("plants");
-
         if (savedPlants !== null) {
-
             plants = JSON.parse(savedPlants);
-
         } else {
-
             let response = await fetch("./data/plants.json");
-
             if (!response.ok) {
                 throw new Error("Erreur de chargement du fichier JSON");
             }
-
             let data = await response.json();
-
             plants = data.plants;
-
             savePlants();
         }
-
         displayPlants();
-
     } catch (error) {
-
         console.log("Erreur :", error);
         container.textContent = "Erreur de chargement des plantes";
     }
 }
-
-// Événement recherche
 if (searchInput) {
     searchInput.addEventListener("input", displayPlants);
 }
-
-// Événement filtre
 if (categoryFilter) {
     categoryFilter.addEventListener("change", displayPlants);
 }
-
-// Événement tri
 if (sortSelect) {
     sortSelect.addEventListener("change", displayPlants);
 }
-
-// Initialiser la modal
 initModal(function(newPlant) {
-
-    // Ajouter une plante
     if (newPlant.id === "" || newPlant.id === undefined) {
-
         newPlant.id = Date.now();
-
         plants.push(newPlant);
-
     } else {
-
-        // Modifier une plante
         let index = -1;
-
         plants.forEach(function(plant, i) {
-
             if (String(plant.id) === String(newPlant.id)) {
                 index = i;
             }
-
         });
-
         if (index !== -1) {
             plants[index] = newPlant;
         }
     }
-
     savePlants();
     displayPlants();
 
 });
-
-// Gestion des boutons Modifier et Supprimer
 container.addEventListener("click", function(e) {
-
-    // Modifier
     let editButton = e.target.closest(".edit-btn");
-
     if (editButton) {
-
         let id = editButton.dataset.id;
         let plant = null;
-
         plants.forEach(function(item) {
-
             if (String(item.id) === String(id)) {
                 plant = item;
             }
-
         });
-
         if (plant !== null) {
             openPlantModal(plant);
         }
     }
-
-    // Supprimer
     let deleteButton = e.target.closest(".delete-btn");
-
     if (deleteButton) {
-
         let id = deleteButton.dataset.id;
-
         if (confirm("Voulez-vous supprimer cette plante ?")) {
-
             plants = plants.filter(function(plant) {
                 return String(plant.id) !== String(id);
             });
-
             savePlants();
             displayPlants();
         }
     }
-
 });
-
-// Lancer l'application
 loadPlants();
