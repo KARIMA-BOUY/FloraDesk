@@ -53,3 +53,22 @@ function updateKPIs(){
 
     document.getElementById("kpi-total-value").textContent=totalValue.toFixed(2)+"DH";
 }
+function filterPlants(){
+    let result=Plants;
+
+    let search=searchInput.ariaValueMax.toLocaleLowerCase();
+
+    result=result.filter(function(plant){
+        return plant.name.toLowerCase().includes(search) || (plant.scientificName || "").toLowerCase().includes(search);
+    });
+
+    let category=categoryFilter.value;
+
+    if(category !="all"){
+        result=result.filter(function(plant){
+            return plant.category ===category;
+        });
+    }
+
+
+}
