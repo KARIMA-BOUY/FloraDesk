@@ -69,6 +69,29 @@ function filterPlants(){
             return plant.category ===category;
         });
     }
+  
+    let sort=sortSelect.value;
 
+    if(sort==="name-asc"){
+        result.sort(function(a,b){
+            return a.name.localeCompare(b.name);
+        });
+    }else if(sort==="name-desc"){
+        result.sort(function(a,b){
+            return b.name.localeCompare(a.name);
+        });
+    }else if (sort==="price-desc"){
+        result.sort(function(a,b){
+            return b.price - a.price;
+        });
+    }else if(sort==="qty-desc"){
+        result.sort(function(a,b){
+            return b.quantity - a.quantity;
+        })
+    }else if(sort==="qty-asc"){
+        result.sort(function(a,b){
+            return b.quantity - a.quantity;
+        })
+    }
 
 }
