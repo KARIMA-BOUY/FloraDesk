@@ -2,16 +2,23 @@
 import { Plants } from "./ui.js";
 import { initModal, openPlantModal } from "./modal.js";
 import { updateKPIs } from "./stock.js";
+import "./weather.js";
+
+let page = 1;
+let numberOfPlants = 8;
+let pagination = document.getElementById("pagination");
+let prevButton = document.getElementById("prev");
+let nextButton = document.getElementById("next");
+let pageNumber = document.getElementById("page-number");
 
 const container = document.getElementById("container");
-
 const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
 const sortSelect = document.getElementById("sort-select");
 
 let plants = [];
 function filterPlants() {
-    let result = plants;
+    let result = plants.slice();
     if (searchInput) {
         let search = searchInput.value.toLowerCase();
         result = result.filter(function(plant) {
@@ -30,7 +37,6 @@ function filterPlants() {
             result.sort(function(a, b) {
                 return a.name.localeCompare(b.name);
             });
-
         } else if (sort === "name-desc") {
             result.sort(function(a, b) {
                 return b.name.localeCompare(a.name);
@@ -48,20 +54,44 @@ function filterPlants() {
                 return Number(a.quantity) - Number(b.quantity);
             });
         } else if (sort === "quantity-desc") {
-
             result.sort(function(a, b) {
                 return Number(b.quantity) - Number(a.quantity);
             });
         }
     }
-
     return result;
 }
 function displayPlants() {
     let result = filterPlants();
-    Plants(result, container);
+    page = 1;
+    displayPagination(result);
     updateKPIs(plants);
 }
+function displayPagination(plants) {
+    let pages = Math.ceil(plants.length / numberOfPlants);
+    let start = (page - 1) * numberOfPlants;
+    let end = start + numberOfPlants;
+    let plantsToShow = plants.slice(start, end);
+    Plants(plantsToShow, container);
+    pageNumber.textContent = "Page " + page + " / " + pages;
+    prevButton.disabled = page === 1;
+    nextButton.disabled = page === pages;
+}
+prevButton.addEventListener("click", function() {
+    if (page > 1) {
+        page--;
+        displayPagination(filterPlants());
+
+    }
+});
+nextButton.addEventListener("click", function() {
+    let result = filterPlants();
+    let pages = Math.ceil(result.length / numberOfPlants);
+    if (page < pages) {
+        page++;
+        displayPagination(result);
+    }
+});
 function savePlants() {
     localStorage.setItem("plants", JSON.stringify(plants));
 }
@@ -111,7 +141,6 @@ initModal(function(newPlant) {
     }
     savePlants();
     displayPlants();
-
 });
 container.addEventListener("click", function(e) {
     let editButton = e.target.closest(".edit-btn");

@@ -1,4 +1,5 @@
 
+
 export function Plants(plants, container) {
     container.innerHTML = "";
 
@@ -13,8 +14,7 @@ export function Plants(plants, container) {
                 </span>
             `;
         }
-
-        container.innerHTML += `
+        container.insertAdjacentHTML("beforeend", `
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
 
                 <img src="${plant.image}" alt="${plant.name}"
@@ -60,6 +60,7 @@ export function Plants(plants, container) {
                     </div>
                 </div>
             </div>
-        `;
+        `);
     });
 }
+

@@ -9,7 +9,6 @@
 </head>
 <body class="bg-gray-50 min-h-screen flex flex-col">
     <div id="toast-container" class="fixed bottom-5 right-5 z-50"></div>
-
     <header class="bg-white border-b p-4">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -29,9 +28,7 @@
             </div>
         </div>
     </header>
-
     <main class="max-w-7xl mx-auto w-full p-4 space-y-6 flex-1">
-        <!-- KPIs & Météo -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <article class="bg-white p-5 rounded-xl border">
@@ -54,7 +51,6 @@
                     <p class="text-sm text-gray-500 mt-1">Inventaire estimé</p>
                 </article>
             </div>
-
             <aside class="lg:col-span-5 bg-white p-5 rounded-xl border">
                 <h2 class="mb-3 font-semibold">
                     <i class="fa-solid fa-cloud-sun text-green-700"></i>
@@ -85,8 +81,6 @@
                 </div>
             </aside>
         </section>
-
-        <!-- Recherche, Filtre & Tri -->
         <section class="bg-white p-4 rounded-xl border">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <input id="search-input" type="search" placeholder="Rechercher une plante..."
@@ -109,18 +103,23 @@
                 </select>
             </div>
         </section>
-
-        <!-- Liste des plantes & Empty State -->
         <section>
             <div id="container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="pagination" class="flex justify-center items-center gap-4 mt-6">
+        <button id="prev" class="bg-green-600 text-white px-3 py-2 rounded">
+        Précédent
+    </button>
+    <span id="page-number">Page 1</span>
+    <button id="next" class="bg-green-600 text-white px-3 py-2 rounded">
+        Suivant
+    </button>
+</div>
             <div id="empty-state" class="hidden bg-white p-10 text-center rounded-xl border">
                 <i class="fa-solid fa-seedling text-2xl text-gray-400"></i>
                 <h3 class="font-bold mt-2">Aucune plante trouvée</h3>
                 <p class="text-sm text-gray-500">Modifiez votre recherche ou ajoutez une plante.</p>
             </div>
         </section>
-
-        <!-- Modal : Ajouter / Modifier une plante -->
         <div id="plant-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
             class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
             <div class="bg-white w-full max-w-md rounded-xl border p-5 space-y-4">
@@ -131,10 +130,8 @@
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-
                 <form id="plant-form" novalidate class="space-y-3">
                     <input type="hidden" id="plant-id">
-
                     <div>
                         <label for="f-name" class="block text-sm font-medium mb-1">Nom *</label>
                         <input id="f-name" type="text" placeholder="Ex. Menthe Verte"
@@ -143,7 +140,6 @@
                             Nom invalide (2 caractères minimum).
                         </p>
                     </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="f-category" class="block text-sm font-medium mb-1">Catégorie *</label>
@@ -154,18 +150,17 @@
                                 <option value="Succulente">Succulente</option>
                             </select>
                         </div>
-
                         <div>
                             <label for="f-exposure" class="block text-sm font-medium mb-1">Exposition *</label>
                             <select id="f-exposure" class="border p-2 rounded-lg w-full bg-white">
                                 <option value="Plein soleil">Plein soleil</option>
                                 <option value="Mi-ombre">Mi-ombre</option>
                                 <option value="Lumière vive">Lumière vive</option>
+                                <option value="Lumière indirecte">Lumière indirecte</option>
                                 <option value="Ombre">Ombre</option>
                             </select>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="f-qty" class="block text-sm font-medium mb-1">Quantité *</label>
@@ -175,7 +170,6 @@
                                 Entier positif ou 0 requis.
                             </p>
                         </div>
-
                         <div>
                             <label for="f-price" class="block text-sm font-medium mb-1">Prix unitaire (DH) *</label>
                             <input id="f-price" type="number" min="0.5" step="0.01" placeholder="25"

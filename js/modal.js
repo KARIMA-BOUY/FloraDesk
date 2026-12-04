@@ -39,23 +39,17 @@ export function openPlantModal(plant = null) {
         } else {
             document.getElementById("f-image").value = "";
         }
-
     } else {
-
         modalTitle.textContent = "Ajouter une plante";
         document.getElementById("plant-id").value = "";
     }
-
     modal.classList.remove("hidden");
     modal.classList.add("flex");
 }
-
-
 export function closePlantModal() {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
 }
-
 export function initModal(onSave) {
     openAddBtn.addEventListener("click", function() {
         openPlantModal();
@@ -74,7 +68,6 @@ export function initModal(onSave) {
     form.addEventListener("submit", function(e) {
         e.preventDefault();
         hideErrors();
-
         const id = document.getElementById("plant-id").value;
         const name = document.getElementById("f-name").value.trim();
         const category = document.getElementById("f-category").value;
@@ -82,7 +75,6 @@ export function initModal(onSave) {
         const qty = document.getElementById("f-qty").value.trim();
         const price = document.getElementById("f-price").value.trim();
         const image = document.getElementById("f-image").value.trim();
-
         let valid = true;
         if (nameRegex.test(name) === false) {
             document.getElementById("err-name").classList.remove("hidden");
