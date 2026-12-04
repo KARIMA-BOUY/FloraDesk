@@ -3,6 +3,8 @@ const form = document.getElementById("weather-form");
 const cityInput = document.getElementById("city-input");
 const content = document.getElementById("weather-content");
 
+
+
 async function getWeather(city) {
     try {
         content.innerHTML = "Chargement...";
