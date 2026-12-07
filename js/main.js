@@ -4,60 +4,58 @@ import { initModal, openPlantModal } from "./modal.js";
 import { updateKPIs } from "./stock.js";
 import "./weather.js";
 
+// Pagination
 let page = 1;
 let numberOfPlants = 8;
-let pagination = document.getElementById("pagination");
-let prevButton = document.getElementById("prev");
-let nextButton = document.getElementById("next");
-let pageNumber = document.getElementById("page-number");
 
+// Elements
 const container = document.getElementById("container");
 const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
 const sortSelect = document.getElementById("sort-select");
 
+const prevButton = document.getElementById("prev");
+const nextButton = document.getElementById("next");
+const pageNumber = document.getElementById("page-number");
+
 let plants = [];
 function filterPlants() {
     let result = plants.slice();
-    if (searchInput) {
-        let search = searchInput.value.toLowerCase();
-        result = result.filter(function(plant) {
-            return plant.name.toLowerCase().includes(search) ||
-                   (plant.scientificName || "").toLowerCase().includes(search);
-        });
-    }
-    if (categoryFilter && categoryFilter.value !== "all") {
+    let search = searchInput.value.toLowerCase();
+    result = result.filter(function(plant) {
+        return plant.name.toLowerCase().includes(search) ||
+               plant.scientificName.toLowerCase().includes(search);
+    });
+    if (categoryFilter.value !== "all") {
         result = result.filter(function(plant) {
             return plant.category === categoryFilter.value;
         });
     }
-    if (sortSelect) {
-        let sort = sortSelect.value;
-        if (sort === "name-asc") {
-            result.sort(function(a, b) {
-                return a.name.localeCompare(b.name);
-            });
-        } else if (sort === "name-desc") {
-            result.sort(function(a, b) {
-                return b.name.localeCompare(a.name);
-            });
-        } else if (sort === "price-asc") {
-            result.sort(function(a, b) {
-                return Number(a.price) - Number(b.price);
-            });
-        } else if (sort === "price-desc") {
-            result.sort(function(a, b) {
-                return Number(b.price) - Number(a.price);
-            });
-        } else if (sort === "quantity-asc") {
-            result.sort(function(a, b) {
-                return Number(a.quantity) - Number(b.quantity);
-            });
-        } else if (sort === "quantity-desc") {
-            result.sort(function(a, b) {
-                return Number(b.quantity) - Number(a.quantity);
-            });
-        }
+    let sort = sortSelect.value;
+    if (sort === "name-asc") {
+        result.sort(function(a, b) {
+            return a.name.localeCompare(b.name);
+        });
+    } else if (sort === "name-desc") {
+        result.sort(function(a, b) {
+            return b.name.localeCompare(a.name);
+        });
+    } else if (sort === "price-asc") {
+        result.sort(function(a, b) {
+            return a.price - b.price;
+        });
+    } else if (sort === "price-desc") {
+        result.sort(function(a, b) {
+            return b.price - a.price;
+        });
+    } else if (sort === "quantity-asc") {
+        result.sort(function(a, b) {
+            return a.quantity - b.quantity;
+        });
+    } else if (sort === "quantity-desc") {
+        result.sort(function(a, b) {
+            return b.quantity - a.quantity;
+        });
     }
     return result;
 }
@@ -67,21 +65,19 @@ function displayPlants() {
     displayPagination(result);
     updateKPIs(plants);
 }
-function displayPagination(plants) {
-    let pages = Math.ceil(plants.length / numberOfPlants);
+function displayPagination(result) {
+    let pages = Math.ceil(result.length / numberOfPlants);
     let start = (page - 1) * numberOfPlants;
-    let end = start + numberOfPlants;
-    let plantsToShow = plants.slice(start, end);
+    let plantsToShow = result.slice(start, start + numberOfPlants);
     Plants(plantsToShow, container);
     pageNumber.textContent = "Page " + page + " / " + pages;
     prevButton.disabled = page === 1;
-    nextButton.disabled = page === pages;
+    nextButton.disabled = page === pages || pages === 0;
 }
 prevButton.addEventListener("click", function() {
     if (page > 1) {
         page--;
         displayPagination(filterPlants());
-
     }
 });
 nextButton.addEventListener("click", function() {
@@ -102,40 +98,29 @@ async function loadPlants() {
             plants = JSON.parse(savedPlants);
         } else {
             let response = await fetch("./data/plants.json");
-            if (!response.ok) {
-                throw new Error("Erreur de chargement du fichier JSON");
-            }
             let data = await response.json();
             plants = data.plants;
             savePlants();
         }
         displayPlants();
     } catch (error) {
-        console.log("Erreur :", error);
         container.textContent = "Erreur de chargement des plantes";
     }
 }
-if (searchInput) {
-    searchInput.addEventListener("input", displayPlants);
-}
-if (categoryFilter) {
-    categoryFilter.addEventListener("change", displayPlants);
-}
-if (sortSelect) {
-    sortSelect.addEventListener("change", displayPlants);
-}
+searchInput.addEventListener("input", displayPlants);
+categoryFilter.addEventListener("change", displayPlants);
+sortSelect.addEventListener("change", displayPlants);
+
 initModal(function(newPlant) {
-    if (newPlant.id === "" || newPlant.id === undefined) {
+    if (newPlant.id === "") {
         newPlant.id = Date.now();
         plants.push(newPlant);
     } else {
-        let index = -1;
-        plants.forEach(function(plant, i) {
-            if (String(plant.id) === String(newPlant.id)) {
-                index = i;
-            }
+        let plant = plants.find(function(item) {
+            return String(item.id) === String(newPlant.id);
         });
-        if (index !== -1) {
+        if (plant) {
+            let index = plants.indexOf(plant);
             plants[index] = newPlant;
         }
     }
@@ -146,13 +131,10 @@ container.addEventListener("click", function(e) {
     let editButton = e.target.closest(".edit-btn");
     if (editButton) {
         let id = editButton.dataset.id;
-        let plant = null;
-        plants.forEach(function(item) {
-            if (String(item.id) === String(id)) {
-                plant = item;
-            }
+        let plant = plants.find(function(item) {
+            return String(item.id) === String(id);
         });
-        if (plant !== null) {
+        if (plant) {
             openPlantModal(plant);
         }
     }
