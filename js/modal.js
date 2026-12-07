@@ -8,6 +8,7 @@ const closeModalBtn = document.getElementById("close-modal-btn");
 const cancelModalBtn = document.getElementById("cancel-modal-btn");
 
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=600";
+
 const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9\s'-]{2,60}$/;
 const qtyRegex = /^\d+$/;
 const priceRegex = /^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$/;
@@ -21,11 +22,11 @@ function hideErrors() {
     document.getElementById("err-image").classList.add("hidden");
 }
 
-export function openPlantModal(plant = null) {
-    hideErrors();
-    form.reset();
-    if (plant !== null) {
 
+export function openPlantModal(plant = null) {
+    form.reset();
+    hideErrors();
+    if (plant !== null) {
         modalTitle.textContent = "Modifier une plante";
         document.getElementById("plant-id").value = plant.id;
         document.getElementById("f-name").value = plant.name;
@@ -33,12 +34,7 @@ export function openPlantModal(plant = null) {
         document.getElementById("f-exposure").value = plant.exposition;
         document.getElementById("f-qty").value = plant.quantity;
         document.getElementById("f-price").value = plant.price;
-
-        if (plant.image) {
-            document.getElementById("f-image").value = plant.image;
-        } else {
-            document.getElementById("f-image").value = "";
-        }
+        document.getElementById("f-image").value = plant.image || "";
     } else {
         modalTitle.textContent = "Ajouter une plante";
         document.getElementById("plant-id").value = "";
@@ -50,6 +46,7 @@ export function closePlantModal() {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
 }
+
 export function initModal(onSave) {
     openAddBtn.addEventListener("click", function() {
         openPlantModal();
@@ -68,26 +65,30 @@ export function initModal(onSave) {
     form.addEventListener("submit", function(e) {
         e.preventDefault();
         hideErrors();
-        const id = document.getElementById("plant-id").value;
-        const name = document.getElementById("f-name").value.trim();
-        const category = document.getElementById("f-category").value;
-        const exposure = document.getElementById("f-exposure").value;
-        const qty = document.getElementById("f-qty").value.trim();
-        const price = document.getElementById("f-price").value.trim();
-        const image = document.getElementById("f-image").value.trim();
+        let id = document.getElementById("plant-id").value;
+        let name = document.getElementById("f-name").value.trim();
+        let category = document.getElementById("f-category").value;
+        let exposure = document.getElementById("f-exposure").value;
+        let qty = document.getElementById("f-qty").value.trim();
+        let price = document.getElementById("f-price").value.trim();
+        let image = document.getElementById("f-image").value.trim();
         let valid = true;
+
         if (nameRegex.test(name) === false) {
             document.getElementById("err-name").classList.remove("hidden");
             valid = false;
         }
+
         if (qtyRegex.test(qty) === false) {
             document.getElementById("err-qty").classList.remove("hidden");
             valid = false;
         }
+    
         if (priceRegex.test(price) === false) {
             document.getElementById("err-price").classList.remove("hidden");
             valid = false;
         }
+
         if (image !== "") {
             if (urlRegex.test(image) === false) {
                 document.getElementById("err-image").classList.remove("hidden");
@@ -97,7 +98,7 @@ export function initModal(onSave) {
         if (valid === false) {
             return;
         }
-        const plant = {
+        let plant = {
             id: id,
             name: name,
             scientificName: name,
@@ -113,4 +114,5 @@ export function initModal(onSave) {
         onSave(plant);
         closePlantModal();
     });
+
 }
