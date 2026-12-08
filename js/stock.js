@@ -4,8 +4,7 @@ export function updateKPIs(plants) {
     let critical = plants.filter(function(plant) {
         return plant.quantity <= 5;
     });
-    document.getElementById("kpi-critical-count").textContent =
-        critical.length + " en stock critique";
+    document.getElementById("kpi-critical-count").textContent = critical.length + " en stock critique";
     let totalQuantity = plants.reduce(function(total, plant) {
         return total + Number(plant.quantity);
     }, 0);
@@ -16,3 +15,4 @@ export function updateKPIs(plants) {
     document.getElementById("kpi-total-value").textContent =
         totalValue.toFixed(2) + " DH";
 }
+

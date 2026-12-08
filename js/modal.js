@@ -1,33 +1,28 @@
 
 const modal = document.getElementById("plant-modal");
-const modalTitle = document.getElementById("modal-title");
+const titre = document.getElementById("modal-title");
 const form = document.getElementById("plant-form");
 
-const openAddBtn = document.getElementById("open-add-modal-btn");
-const closeModalBtn = document.getElementById("close-modal-btn");
-const cancelModalBtn = document.getElementById("cancel-modal-btn");
+const boutonAjouter = document.getElementById("open-add-modal-btn");
+const boutonFermer = document.getElementById("close-modal-btn");
+const boutonAnnuler = document.getElementById("cancel-modal-btn");
 
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=600";
+const imageDefaut = "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=600";
 
-const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9\s'-]{2,60}$/;
-const qtyRegex = /^\d+$/;
-const priceRegex = /^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$/;
-const urlRegex = /^https?:\/\/[^\s]+$/i;
-
-
-function hideErrors() {
-    document.getElementById("err-name").classList.add("hidden");
-    document.getElementById("err-qty").classList.add("hidden");
-    document.getElementById("err-price").classList.add("hidden");
-    document.getElementById("err-image").classList.add("hidden");
-}
+const regexNom = /^[A-Za-zÀ-ÿ0-9\s'-]{2,60}$/;
+const regexQuantite = /^\d+$/;
+const regexPrix = /^\d+(\.\d{1,2})?$/;
+const regexImage = /^https?:\/\/[^\s]+$/i;
 
 
-export function openPlantModal(plant = null) {
+
+export function openPlantModal(plant) {
     form.reset();
-    hideErrors();
-    if (plant !== null) {
-        modalTitle.textContent = "Modifier une plante";
+    if (plant === undefined) {
+        titre.textContent = "Ajouter une plante";
+        document.getElementById("plant-id").value = "";
+    } else {
+        titre.textContent = "Modifier une plante";
         document.getElementById("plant-id").value = plant.id;
         document.getElementById("f-name").value = plant.name;
         document.getElementById("f-category").value = plant.category;
@@ -35,84 +30,76 @@ export function openPlantModal(plant = null) {
         document.getElementById("f-qty").value = plant.quantity;
         document.getElementById("f-price").value = plant.price;
         document.getElementById("f-image").value = plant.image || "";
-    } else {
-        modalTitle.textContent = "Ajouter une plante";
-        document.getElementById("plant-id").value = "";
+        document.getElementById("f-scientific-name").value = plant.scientificName || "";
     }
     modal.classList.remove("hidden");
     modal.classList.add("flex");
 }
-export function closePlantModal() {
+export function closeModal() {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
 }
-
 export function initModal(onSave) {
-    openAddBtn.addEventListener("click", function() {
+    boutonAjouter.addEventListener("click", function() {
         openPlantModal();
     });
-    closeModalBtn.addEventListener("click", function() {
-        closePlantModal();
+    boutonFermer.addEventListener("click", function() {
+        closeModal();
     });
-    cancelModalBtn.addEventListener("click", function() {
-        closePlantModal();
+    boutonAnnuler.addEventListener("click", function() {
+        closeModal();
     });
     modal.addEventListener("click", function(e) {
         if (e.target === modal) {
-            closePlantModal();
+            closeModal();
         }
     });
     form.addEventListener("submit", function(e) {
         e.preventDefault();
-        hideErrors();
         let id = document.getElementById("plant-id").value;
-        let name = document.getElementById("f-name").value.trim();
-        let category = document.getElementById("f-category").value;
-        let exposure = document.getElementById("f-exposure").value;
-        let qty = document.getElementById("f-qty").value.trim();
-        let price = document.getElementById("f-price").value.trim();
+        let nom = document.getElementById("f-name").value.trim();
+        let categorie = document.getElementById("f-category").value;
+        let exposition = document.getElementById("f-exposure").value;
+        let quantite = document.getElementById("f-qty").value.trim();
+        let prix = document.getElementById("f-price").value.trim();
         let image = document.getElementById("f-image").value.trim();
-        let valid = true;
+        let nomScientifique = document.getElementById("f-scientific-name").value.trim();
 
-        if (nameRegex.test(name) === false) {
+        let valide = true;
+
+        if (regexNom.test(nom) === false) {
             document.getElementById("err-name").classList.remove("hidden");
-            valid = false;
+            valide = false;
         }
-
-        if (qtyRegex.test(qty) === false) {
+        if (regexQuantite.test(quantite) === false) {
             document.getElementById("err-qty").classList.remove("hidden");
-            valid = false;
+            valide = false;
         }
-    
-        if (priceRegex.test(price) === false) {
+        if (regexPrix.test(prix) === false || Number(prix) <= 0) {
             document.getElementById("err-price").classList.remove("hidden");
-            valid = false;
+            valide = false;
         }
-
-        if (image !== "") {
-            if (urlRegex.test(image) === false) {
-                document.getElementById("err-image").classList.remove("hidden");
-                valid = false;
-            }
+        if (image !== "" && regexImage.test(image) === false) {
+            document.getElementById("err-image").classList.remove("hidden");
+            valide = false;
         }
-        if (valid === false) {
+        if (valide === false) {
             return;
         }
-        let plant = {
+        let plante = {
             id: id,
-            name: name,
-            scientificName: name,
-            category: category,
-            exposition: exposure,
-            quantity: Number(qty),
-            price: Number(price),
-            image: DEFAULT_IMAGE
+            name: nom,
+            scientificName: nomScientifique,
+            category: categorie,
+            exposition: exposition,
+            quantity: Number(quantite),
+            price: Number(prix),
+            image: imageDefaut
         };
         if (image !== "") {
-            plant.image = image;
+            plante.image = image;
         }
-        onSave(plant);
-        closePlantModal();
+        onSave(plante);
+        closeModal();
     });
-
 }

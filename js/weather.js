@@ -1,73 +1,59 @@
 
 const form = document.getElementById("weather-form");
-const cityInput = document.getElementById("city-input");
-const content = document.getElementById("weather-content");
+const input = document.getElementById("city-input");
+const box = document.getElementById("weather-content");
 
-async function getWeather(city) {
+async function meteo(ville) {
     try {
-        content.innerHTML = "Chargement...";
-        let response = await fetch(
-            "https://geocoding-api.open-meteo.com/v1/search?name=" + city + "&count=1&language=fr"
-        );
-        let data = await response.json();
+        box.textContent = "Chargement...";
+        let res = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + ville + "&count=1&language=fr");
+        let data = await res.json();
         if (!data.results) {
-            content.innerHTML = "Ville introuvable";
+            box.textContent = "Ville introuvable";
             return;
         }
-        let latitude = data.results[0].latitude;
-        let longitude = data.results[0].longitude;
-        let name = data.results[0].name;
+        let lat = data.results[0].latitude;
+        let lon = data.results[0].longitude;
+        let nom = data.results[0].name;
 
-        let response2 = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current=temperature_2m,precipitation,wind_speed_10m"
-        );
+        let res2 = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" +lat + "&longitude=" + lon +"&current=temperature_2m,precipitation,wind_speed_10m");
+        let data2 = await res2.json();
+        let temp = data2.current.temperature_2m;
+        let pluie = data2.current.precipitation;
+        let vent = data2.current.wind_speed_10m;
 
-        let data2 = await response2.json();
-
-        let temperature = data2.current.temperature_2m;
-        let rain = data2.current.precipitation;
-        let wind = data2.current.wind_speed_10m;
-
-
-        let advice = "Vérifier l'humidité du sol";
-        if (rain > 0) {
-            advice = "Réduire l'arrosage.";
+        let conseil = "Vérifier l'humidité du sol";
+        if (pluie > 0) {
+            conseil = "Réduire l'arrosage.";
+        } else if (temp > 30) {
+            conseil = "Surveiller l'hydratation des plantes.";
+        } else if (vent > 30) {
+            conseil = "Protéger les plantes du vent.";
         }
-        if (temperature > 30) {
-            advice = "Surveiller l'hydratation des plantes.";
-        }
-        if (wind > 30) {
-            advice = "Protéger les plantes du vent.";
-        }
-       
-        content.innerHTML = `
-            <h3>${name}</h3>
-            <p>${temperature} °C</p>
-            <p>Vent : ${wind} km/h</p>
-            <p>Précipitations : ${rain} mm</p>
-            <p>Conseil : ${advice}</p>
+        box.innerHTML = `
+            <h3>${nom}</h3>
+            <p>Température : ${temp} °C</p>
+            <p>Vent : ${vent} km/h</p>
+            <p>Pluie : ${pluie} mm</p>
+            <p>Conseil : ${conseil}</p>
         `;
-
-        localStorage.setItem("weather-city", name);
+        localStorage.setItem("weather-city", nom);
     } catch (error) {
-        content.innerHTML = "Erreur de chargement météo";
+        box.textContent = "Erreur de chargement météo";
     }
 }
-
 form.addEventListener("submit", function(e) {
     e.preventDefault();
-    let city = cityInput.value.trim();
-    if (city !== "") {
-        getWeather(city);
+    let ville = input.value.trim();
+    if (ville !== "") {
+        meteo(ville);
     }
-
 });
-
-let savedCity = localStorage.getItem("weather-city");
-if (savedCity) {
-    cityInput.value = savedCity;
-    getWeather(savedCity);
+let villeSave = localStorage.getItem("weather-city");
+if (villeSave) {
+    input.value = villeSave;
+    meteo(villeSave);
 } else {
-    cityInput.value = "Safi";
-    getWeather("Safi");
+    input.value = "Safi";
+    meteo("Safi");
 }

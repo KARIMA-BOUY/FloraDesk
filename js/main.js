@@ -4,11 +4,9 @@ import { initModal, openPlantModal } from "./modal.js";
 import { updateKPIs } from "./stock.js";
 import "./weather.js";
 
-// Pagination
 let page = 1;
 let numberOfPlants = 8;
 
-// Elements
 const container = document.getElementById("container");
 const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
@@ -23,8 +21,7 @@ function filterPlants() {
     let result = plants.slice();
     let search = searchInput.value.toLowerCase();
     result = result.filter(function(plant) {
-        return plant.name.toLowerCase().includes(search) ||
-               plant.scientificName.toLowerCase().includes(search);
+        return plant.name.toLowerCase().includes(search) ||  plant.scientificName.toLowerCase().includes(search);
     });
     if (categoryFilter.value !== "all") {
         result = result.filter(function(plant) {
@@ -115,13 +112,12 @@ initModal(function(newPlant) {
     if (newPlant.id === "") {
         newPlant.id = Date.now();
         plants.push(newPlant);
+
     } else {
-        let plant = plants.find(function(item) {
-            return String(item.id) === String(newPlant.id);
-        });
-        if (plant) {
-            let index = plants.indexOf(plant);
-            plants[index] = newPlant;
+        for (let i = 0; i < plants.length; i++) {
+            if (plants[i].id === newPlant.id) {
+                plants[i] = newPlant;
+            }
         }
     }
     savePlants();
@@ -132,7 +128,7 @@ container.addEventListener("click", function(e) {
     if (editButton) {
         let id = editButton.dataset.id;
         let plant = plants.find(function(item) {
-            return String(item.id) === String(id);
+            return item.id === id;
         });
         if (plant) {
             openPlantModal(plant);
@@ -143,7 +139,7 @@ container.addEventListener("click", function(e) {
         let id = deleteButton.dataset.id;
         if (confirm("Voulez-vous supprimer cette plante ?")) {
             plants = plants.filter(function(plant) {
-                return String(plant.id) !== String(id);
+                return plant.id !== id;
             });
             savePlants();
             displayPlants();
@@ -151,3 +147,4 @@ container.addEventListener("click", function(e) {
     }
 });
 loadPlants();
+ 
